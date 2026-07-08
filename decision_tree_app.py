@@ -23,16 +23,24 @@ target_column = 'Ja'
 df.drop(columns=['Nee'], inplace=True)
 
 # select features - these should come from a multiselect or similar widget in the final app
-selected_features = [
+available_features = [
     'persoon_geslacht_vrouw',
     'relatie_kind_huidige_aantal',
-   # 'relatie_partner_huidige_partner___partner__gehuwd_',
-   # 'adres_aantal_brp_adres',
-   # 'persoon_leeftijd_bij_onderzoek',
-   # 'belemmering_hist_verslavingsproblematiek',
+    'relatie_partner_huidige_partner___partner__gehuwd_',
+    'adres_aantal_brp_adres',
+    'persoon_leeftijd_bij_onderzoek',
+    'belemmering_hist_verslavingsproblematiek',
     'belemmering_financiele_problemen',
     'persoonlijke_eigenschappen_spreektaal_anders'
 ]
+
+# Let the user choose features
+selected_features = st.multiselect(
+    "Select the features to use for training:",
+    options=available_features,
+    default=available_features
+)
+
 if st.button("Analyze"):
     missing = [c for c in selected_features if c not in df.columns]
     if missing:
@@ -49,6 +57,7 @@ if st.button("Analyze"):
     # train the model
     max_depth = 3  # set tree depth here before training
     model = DecisionTreeRegressor(max_depth=max_depth, random_state=42)
+    model.fit(X_train, y_train)
 
     # plot the decision tree
     fig, ax = plt.subplots(figsize=(16,10))
