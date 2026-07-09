@@ -6,7 +6,7 @@ from sklearn.tree import DecisionTreeRegressor, plot_tree
 import matplotlib.pyplot as plt
 import matplotlib
 import re
-
+st.set_page_config(layout="wide")
 st.set_page_config(page_title="Belisboom App")
 st.title("Belisboom App")
 '''
@@ -45,7 +45,7 @@ feature_labels = {
 }
 
 max_depth = st.slider(
-    "Maximum tree depth",
+    "Maximale diepte van de beslisboom - hoe dieper de boom hoe langer het duurt om te trainen en hoe complexer de boom wordt!",
     min_value=2,
     max_value=7,
     value=3,      # default value
@@ -53,16 +53,16 @@ max_depth = st.slider(
 )
 
 selected_features = st.multiselect(
-    "Select features:",
-    options=available_features,
-    default=available_features,
-    format_func=lambda x: feature_labels[x]
+    "Features",
+    options=list(feature_labels.keys()),
+    default=list(feature_labels.keys()),
+    format_func=feature_labels.get
 )
 
-if st.button("Analyze"):
+if st.button("Plot de beslisboom! (duurt even)"):
     missing = [c for c in selected_features if c not in df.columns]
     if missing:
-        raise ValueError(f'Missing selected features in the dataset: {missing}')
+        raise ValueError(f'Deze features ontbreken in de dataset: {missing}')
 
     X = df[selected_features].copy()
     y = df[target_column].copy()
@@ -77,12 +77,14 @@ if st.button("Analyze"):
     model.fit(X_train, y_train)
 
     # plot the decision tree
-    fig, ax = plt.subplots(figsize=(26,20))
-
+    fig_width = 10 + max_depth * 4
+    fig_height = 6 + max_depth * 2.5
+    fig, ax = plt.subplots(figsize=(fig_width, fig_height))
+    display_feature_names = [feature_labels[f] for f in selected_features]
     plot_tree(
         model,
         ax=ax,
-        feature_names=selected_features,
+        feature_names=display_feature_names,
         filled=True,
         rounded=True,
         fontsize=10,
@@ -99,4 +101,4 @@ if st.button("Analyze"):
 
     # fig.title('Decision Tree Visualization')
     ax.properties()['children'] = [replace_text(i) for i in ax.properties()['children']]
-    st.pyplot(fig)
+    st.pyplot(fig, use_container_width=True)
