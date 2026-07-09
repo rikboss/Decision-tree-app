@@ -55,7 +55,7 @@ if st.button("Analyze"):
     )
 
     # train the model
-    max_depth = 3  # set tree depth here before training
+    max_depth = 6  # set tree depth here before training
     model = DecisionTreeRegressor(max_depth=max_depth, random_state=42)
     model.fit(X_train, y_train)
 
