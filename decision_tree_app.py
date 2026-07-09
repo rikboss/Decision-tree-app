@@ -7,13 +7,12 @@ import matplotlib.pyplot as plt
 import matplotlib
 import re
 
-st.set_page_config(page_title="Decision Tree App")
-st.title("Decision Tree App")
+st.set_page_config(page_title="Belisboom App")
+st.title("Belisboom App")
 '''
-*Select features, train a decision tree, see what it predicts*
+*Selecteer features, train beslisboom, bekijk het resultaat*
 
-The model behind this app is completely fake and not based on the Lighthouse dataset nor does it reflect real world scenarios in the city of Rotterdam.
-'''
+Het model achter deze app is volledig getraind op gesimuleerde data. De resultaten zijn dus niet representatief voor de werkelijkheid en hebben geen enkele relatie tot de Lighthouse data of de casus van de Gemeente Rotterdam. De app is bedoeld om te laten zien hoe een beslisboom werkt en hoe je deze kunt visualiseren.'''
 
 # load the data
 data_path = Path('synth_data_scored.csv')
@@ -34,11 +33,30 @@ available_features = [
     'persoonlijke_eigenschappen_spreektaal_anders'
 ]
 
-# Let the user choose features
+feature_labels = {
+    'persoon_geslacht_vrouw': 'Vrouw',
+    'relatie_kind_huidige_aantal': 'Aantal kinderen',
+    'relatie_partner_huidige_partner___partner__gehuwd_': 'Gehuwd',
+    'adres_aantal_brp_adres': 'Aantal adressen',
+    'persoon_leeftijd_bij_onderzoek': 'Leeftijd',
+    'belemmering_hist_verslavingsproblematiek': 'Verslaafd',
+    'belemmering_financiele_problemen': 'Financiële problemen',
+    'persoonlijke_eigenschappen_spreektaal_anders': 'Spreekt NL'
+}
+
+max_depth = st.slider(
+    "Maximum tree depth",
+    min_value=2,
+    max_value=7,
+    value=3,      # default value
+    step=1
+)
+
 selected_features = st.multiselect(
-    "Select the features to use for training:",
+    "Select features:",
     options=available_features,
-    default=available_features
+    default=available_features,
+    format_func=lambda x: feature_labels[x]
 )
 
 if st.button("Analyze"):
@@ -55,12 +73,11 @@ if st.button("Analyze"):
     )
 
     # train the model
-    max_depth = 6  # set tree depth here before training
     model = DecisionTreeRegressor(max_depth=max_depth, random_state=42)
     model.fit(X_train, y_train)
 
     # plot the decision tree
-    fig, ax = plt.subplots(figsize=(16,10))
+    fig, ax = plt.subplots(figsize=(26,20))
 
     plot_tree(
         model,
